@@ -2,10 +2,19 @@
 import { getSupabaseClient } from '../supabase/supabaseClient';
 
 // Student registration
-export async function registerUser(email, password) {
+export async function registerUser(email, password, profile) {
   const { data, error } = await getSupabaseClient().auth.signUp({
     email: email,
     password: password,
+    options: {
+      data: {
+        first_name: profile.firstName.trim(),
+        last_name: profile.lastName.trim(),
+        school: profile.school.trim(),
+        study_year: profile.studyYear,
+        study_or_profession: profile.studyOrProfession.trim(),
+      },
+    },
   });
 
   if (error) {

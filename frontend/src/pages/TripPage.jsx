@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 
 import AuthenticatedHeader from '../components/AuthenticatedHeader';
 import Button from '../components/ui/Button';
+import StudentProfileButton from '../components/StudentProfileButton';
 import {
   cancelTrip,
   createTrip,
@@ -383,6 +384,11 @@ export default function TripsPage() {
                       )}
                     </div>
 
+                    <div className="trip-driver-profile">
+                      <span>Vairuotojas:</span>
+                      <StudentProfileButton student={trip.driverProfile} />
+                    </div>
+
                     <div className="trip-route">
                       <div className="trip-city">
                         <span>Išvyksta iš</span>
@@ -417,7 +423,7 @@ export default function TripsPage() {
                           <ul>
                             {trip.passengers.map((passenger) => (
                               <li key={passenger.passenger_id}>
-                                {passenger.passenger_name}
+                                <StudentProfileButton student={passenger} />
                               </li>
                             ))}
                           </ul>

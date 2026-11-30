@@ -10,6 +10,11 @@ import "./AuthPage.css";
 export default function RegisterPage() {
   const navigate = useNavigate();
 
+  const [firstName, setFirstName] = useState('');
+  const [lastName, setLastName] = useState('');
+  const [school, setSchool] = useState('');
+  const [studyYear, setStudyYear] = useState('');
+  const [studyOrProfession, setStudyOrProfession] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -23,8 +28,26 @@ export default function RegisterPage() {
     setErrorMessage('');
     setSuccessMessage('');
 
-    if (!email.trim() || !password || !confirmPassword) {
+    if (
+      !firstName.trim() ||
+      !lastName.trim() ||
+      !school.trim() ||
+      !studyYear ||
+      !studyOrProfession.trim() ||
+      !email.trim() ||
+      !password ||
+      !confirmPassword
+    ) {
       setErrorMessage('Užpildyk visus laukus.');
+      return;
+    }
+
+    if (
+      !Number.isInteger(Number(studyYear)) ||
+      Number(studyYear) < 1 ||
+      Number(studyYear) > 10
+    ) {
+      setErrorMessage('Kursas turi būti nuo 1 iki 10.');
       return;
     }
 
@@ -41,7 +64,13 @@ export default function RegisterPage() {
     setIsLoading(true);
 
     try {
-      const data = await registerUser(email.trim(), password);
+      const data = await registerUser(email.trim(), password, {
+        firstName,
+        lastName,
+        school,
+        studyYear: Number(studyYear),
+        studyOrProfession,
+      });
 
       if (data.user?.identities?.length === 0) {
         setErrorMessage(
@@ -90,6 +119,54 @@ export default function RegisterPage() {
             </p>
 
             <form onSubmit={handleSubmit}>
+              <Input
+                id="register-first-name"
+                label="Vardas"
+                placeholder="Įvesk vardą"
+                value={firstName}
+                onChange={(event) => setFirstName(event.target.value)}
+                required
+              />
+
+              <Input
+                id="register-last-name"
+                label="Pavardė"
+                placeholder="Įvesk pavardę"
+                value={lastName}
+                onChange={(event) => setLastName(event.target.value)}
+                required
+              />
+
+              <Input
+                id="register-school"
+                label="Mokymosi įstaiga"
+                placeholder="Universitetas arba mokykla"
+                value={school}
+                onChange={(event) => setSchool(event.target.value)}
+                required
+              />
+
+              <Input
+                id="register-study-year"
+                label="Kursas"
+                type="number"
+                min="1"
+                max="10"
+                placeholder="Pvz., 1"
+                value={studyYear}
+                onChange={(event) => setStudyYear(event.target.value)}
+                required
+              />
+
+              <Input
+                id="register-study-or-profession"
+                label="Studijos arba profesija"
+                placeholder="Pvz., Informatika"
+                value={studyOrProfession}
+                onChange={(event) => setStudyOrProfession(event.target.value)}
+                required
+              />
+
               <Input
                 id="register-email"
                 label="El. paštas"

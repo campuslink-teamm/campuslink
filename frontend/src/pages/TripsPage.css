@@ -309,6 +309,18 @@
   font-size: 17px;
 }
 
+.trip-driver-profile {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #786b7a;
+  font-size: 13px;
+}
+
+.trip-driver-profile .student-profile-trigger {
+  font-size: 13px;
+}
+
 .trip-notes {
   margin: 0;
   color: #625367;
@@ -335,10 +347,17 @@
 
 .trip-passengers ul {
   display: grid;
-  gap: 5px;
+  gap: 10px;
   margin: 0;
-  padding-left: 20px;
+  padding: 0;
   color: #625367;
+  list-style: none;
+}
+
+.trip-passengers li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 
 @media (max-width: 900px) {

@@ -1,4 +1,5 @@
 import { getSupabaseClient } from '../supabase/supabaseClient';
+import { getPublicStudentProfiles } from './profileService';
 
 export const ACTIVITY_IMAGE_BUCKET = 'activity-images';
 export const ACTIVITY_IMAGE_LIMIT = 5;
@@ -14,6 +15,21 @@ export const ACTIVITY_IMAGE_TYPES = Object.keys(imageExtensions);
 
 const activityFields =
   'id, title, description, category, location, starts_at, author_id, created_at, image_urls';
+
+async function addActivityAuthors(activities) {
+  const profiles = await getPublicStudentProfiles(
+    activities.map((activity) => activity.author_id)
+  );
+  const profilesById = new Map(
+    profiles.map((profile) => [profile.student_id, profile])
+  );
+
+  return activities.map((activity) => ({
+    ...activity,
+    image: activity.image_urls?.[0] ?? null,
+    authorProfile: profilesById.get(activity.author_id) ?? null,
+  }));
+}
 
 function validateActivityImages(images) {
   if (!Array.isArray(images) || images.length > ACTIVITY_IMAGE_LIMIT) {
@@ -83,10 +99,7 @@ export async function getActivities() {
     throw error;
   }
 
-  return (data ?? []).map((activity) => ({
-    ...activity,
-    image: activity.image_urls?.[0] ?? null,
-  }));
+  return addActivityAuthors(data ?? []);
 }
 
 export async function getActivityById(id) {
@@ -100,9 +113,12 @@ export async function getActivityById(id) {
     throw error;
   }
 
-  return data
-    ? { ...data, image: data.image_urls?.[0] ?? null }
-    : data;
+  if (!data) {
+    return data;
+  }
+
+  const [activityWithAuthor] = await addActivityAuthors([data]);
+  return activityWithAuthor;
 }
 
 export async function createActivity({

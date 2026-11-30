@@ -1,0 +1,175 @@
+.student-profile-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  width: fit-content;
+  padding: 4px 8px 4px 4px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #792477;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.student-profile-trigger:hover {
+  background: #f7eaf6;
+}
+
+.student-profile-trigger:focus-visible,
+.student-profile-close:focus-visible {
+  outline: 3px solid rgba(157, 16, 160, 0.35);
+  outline-offset: 2px;
+}
+
+.student-profile-trigger-avatar {
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.student-profile-trigger-fallback {
+  display: inline-grid;
+  place-items: center;
+  background: #f0d7ee;
+  color: #85247d;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.student-profile-overlay {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(31, 18, 35, 0.58);
+}
+
+.student-profile-dialog {
+  position: relative;
+  width: min(100%, 390px);
+  padding: 30px;
+  border: 1px solid #ead9e8;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 24px 70px rgba(27, 12, 31, 0.28);
+  color: #3b2940;
+  text-align: center;
+}
+
+.student-profile-cover {
+  position: relative;
+  display: grid;
+  aspect-ratio: 3.2 / 1;
+  margin: -30px -30px 16px;
+  overflow: hidden;
+  border-radius: 20px 20px 0 0;
+  background: linear-gradient(130deg, #792477, #e8b4df);
+  place-items: center;
+  box-sizing: border-box;
+}
+
+.student-profile-cover-image {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+}
+
+.student-profile-cover .student-profile-dialog-avatar {
+  z-index: 1;
+  transform: translate(-50%, -50%);
+}
+
+.student-profile-close {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  z-index: 2;
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: #fbf5fc;
+  color: #5d4862;
+  font-size: 25px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.student-profile-dialog-avatar {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  width: clamp(64px, 18vw, 82px);
+  height: clamp(64px, 18vw, 82px);
+  margin: 0;
+  place-items: center;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  object-fit: cover;
+  font-size: 28px;
+}
+
+.student-profile-dialog h2 {
+  margin: 0 36px 22px;
+  color: #351d39;
+  font-size: 23px;
+  line-height: 1.25;
+}
+
+.student-profile-details {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  text-align: left;
+}
+
+.student-profile-details div {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #fbf5fc;
+}
+
+.student-profile-details dt {
+  margin-bottom: 3px;
+  color: #786b7a;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.student-profile-details dd {
+  margin: 0;
+  color: #3b2940;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.student-profile-details a {
+  color: #792477;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+@media (max-width: 480px) {
+  .student-profile-dialog {
+    padding: 26px 20px 20px;
+  }
+
+  .student-profile-cover {
+    margin: -26px -20px 16px;
+  }
+}

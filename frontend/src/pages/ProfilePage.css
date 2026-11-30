@@ -25,19 +25,109 @@
   margin-bottom: 35px;
 }
 
+.profile-cover {
+  position: relative;
+  display: grid;
+  width: 100%;
+  aspect-ratio: 3.2 / 1;
+  margin-bottom: 22px;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 20px;
+  background: linear-gradient(130deg, #792477, #e8b4df);
+  color: #fff;
+  font-weight: 700;
+  box-sizing: border-box;
+}
+
+.profile-cover > img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+}
+
+.profile-cover-upload {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 1;
+  padding: 8px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: 10px;
+  background: rgba(43, 22, 46, 0.72);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.profile-cover-upload input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+.profile-cover-upload:focus-within {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
 .profile-avatar {
-  width: 95px;
-  height: 95px;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 1;
+  width: clamp(72px, 12vw, 104px);
+  height: clamp(72px, 12vw, 104px);
+  box-sizing: border-box;
+  transform: translate(-50%, -50%);
   background-color: #ffd0ee;
-  border: 4px solid #9d10a0;
+  border: 4px solid #fff;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin: 0 auto 20px;
   font-size: 40px;
   font-weight: bold;
   color: #9d10a0;
+  overflow: hidden;
+}
+
+.profile-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.profile-avatar-upload {
+  display: inline-block;
+  margin: -8px 0 16px;
+  color: #8e2885;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.profile-avatar-upload input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+.profile-avatar-upload:focus-within {
+  outline: 2px solid #9d10a0;
+  outline-offset: 3px;
 }
 
 .profile-welcome h1 {

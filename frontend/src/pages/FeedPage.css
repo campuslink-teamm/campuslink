@@ -94,6 +94,190 @@
   font-size: 16px;
 }
 
+.feed-content-section {
+  margin-bottom: 36px;
+}
+
+.feed-section-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  min-height: 170px;
+  margin-bottom: 20px;
+  padding: 28px 32px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 18px;
+  box-sizing: border-box;
+  background-position: center;
+  background-size: cover;
+  box-shadow: 0 10px 24px rgba(76, 29, 75, 0.14);
+}
+
+.feed-activities-banner {
+  background-image:
+    linear-gradient(90deg, rgba(48, 23, 53, 0.78), rgba(48, 23, 53, 0.12)),
+    url("/images/home-bg2.webp");
+}
+
+.feed-trips-banner {
+  background-image:
+    linear-gradient(90deg, rgba(48, 23, 53, 0.76), rgba(48, 23, 53, 0.1)),
+    url("/images/bg-2.png");
+}
+
+.feed-section-banner h2 {
+  margin: 0 0 7px;
+  color: #fff;
+  font-size: clamp(26px, 3vw, 36px);
+  line-height: 1.15;
+  text-shadow: 0 2px 8px rgba(24, 10, 28, 0.4);
+}
+
+.feed-section-banner p {
+  margin: 0;
+  color: #fff;
+  font-size: 16px;
+  text-shadow: 0 1px 5px rgba(24, 10, 28, 0.5);
+}
+
+.feed-trips-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.feed-trip-card {
+  display: grid;
+  gap: 12px;
+  padding: 18px;
+  border: 1px solid #ead9e8;
+  border-radius: 14px;
+  background: #fffafd;
+}
+
+.feed-activity-card {
+  min-width: 0;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.feed-activity-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(76, 29, 75, 0.12);
+}
+
+.feed-activity-open {
+  display: grid;
+  gap: 12px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.feed-activity-open:focus-visible {
+  outline: 3px solid rgba(157, 16, 160, 0.35);
+  outline-offset: 3px;
+}
+
+.feed-activity-image {
+  width: calc(100% + 36px);
+  height: 150px;
+  margin: -18px -18px 0;
+  border-radius: 14px 14px 0 0;
+  object-fit: cover;
+}
+
+.feed-activity-title {
+  margin: 0;
+  color: #3b2940;
+  font-size: 18px;
+  line-height: 1.3;
+}
+
+.feed-activity-location {
+  margin: 0;
+  color: #8e2885;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.feed-activity-description {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 0;
+  color: #625367;
+  font-size: 14px;
+  line-height: 1.45;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.feed-activity-author,
+.feed-trip-driver {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 9px;
+  border-top: 1px solid #eee5ef;
+  color: #786b7a;
+  font-size: 13px;
+}
+
+.feed-activity-author .student-profile-trigger,
+.feed-trip-driver .student-profile-trigger {
+  font-size: 13px;
+}
+
+.feed-trip-date {
+  margin: 0;
+  color: #6e5c70;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.feed-trip-route {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: #3b2940;
+}
+
+.feed-trip-route strong {
+  overflow-wrap: anywhere;
+}
+
+.feed-trip-route span {
+  color: #a53d99;
+}
+
+.feed-trip-details {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid #eee5ef;
+  color: #625367;
+  font-size: 14px;
+}
+
+.feed-trip-details strong {
+  color: #8e2885;
+}
+
+.feed-trips-status {
+  margin: 0;
+  padding: 20px;
+  color: #6b5b6d;
+  text-align: center;
+}
+
 /* 🔥 SKELBIMŲ TINKLELIS (3 stulpeliai) */
 .activities-grid {
   display: grid;
@@ -167,12 +351,24 @@
     grid-template-columns: 1fr;
   }
 
+  .feed-trips-grid {
+    grid-template-columns: 1fr;
+  }
+
   .feed-top-section {
     align-items: flex-start;
     flex-direction: column;
     min-height: 0;
     padding: 28px 22px;
     background-position: center;
+  }
+
+  .feed-section-banner {
+    align-items: flex-start;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 150px;
+    padding: 24px;
   }
 }
 

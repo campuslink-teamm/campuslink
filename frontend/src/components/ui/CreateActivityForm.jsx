@@ -4,10 +4,11 @@ import AuthenticatedHeader from '../AuthenticatedHeader';
 import Input from './Input';
 import Button from './Button';
 import BaseCard from './BaseCard';
+import ImageAdjustDialog from '../ImageAdjustDialog';
+import { isImageFile } from '../../utils/imageFormatUtils';
 import {
   ACTIVITY_IMAGE_LIMIT,
   ACTIVITY_IMAGE_SIZE_LIMIT,
-  ACTIVITY_IMAGE_TYPES,
   createActivity,
 } from '../../services/activityService';
 import './CreatActivityForm.css';
@@ -26,6 +27,9 @@ export default function CreateActivityForm() {
   const navigate = useNavigate();
   const [formData, setFormData] = useState(initialFormData);
   const [selectedImages, setSelectedImages] = useState([]);
+  const [imageQueue, setImageQueue] = useState([]);
+  const [imageToAdjust, setImageToAdjust] = useState(null);
+  const [imageEditIndex, setImageEditIndex] = useState(null);
   const selectedImagesRef = useRef([]);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
@@ -63,13 +67,13 @@ export default function CreateActivityForm() {
     const files = Array.from(input.files ?? []);
     input.value = '';
 
-    if (files.length > ACTIVITY_IMAGE_LIMIT) {
+    if (files.length + selectedImagesRef.current.length > ACTIVITY_IMAGE_LIMIT) {
       setError(`Pasirinkite ne daugiau kaip ${ACTIVITY_IMAGE_LIMIT} nuotraukų.`);
       return;
     }
 
-    if (files.some((file) => !ACTIVITY_IMAGE_TYPES.includes(file.type))) {
-      setError('Galima įkelti tik JPG, PNG arba WebP nuotraukas.');
+    if (files.some((file) => !isImageFile(file))) {
+      setError('Pasirinkite tik nuotraukų failus.');
       return;
     }
 
@@ -78,8 +82,42 @@ export default function CreateActivityForm() {
       return;
     }
 
-    replaceSelectedImages(files);
+    setImageQueue(files);
+    setImageToAdjust(files[0] ?? null);
+    setImageEditIndex(null);
     setError('');
+  }
+
+  function handleAdjustedImage(file) {
+    const updatedImages = [...selectedImagesRef.current];
+    const newImage = {
+      file,
+      previewUrl: URL.createObjectURL(file),
+    };
+
+    if (imageEditIndex !== null) {
+      URL.revokeObjectURL(updatedImages[imageEditIndex].previewUrl);
+      updatedImages[imageEditIndex] = newImage;
+      selectedImagesRef.current = updatedImages;
+      setSelectedImages(updatedImages);
+      setImageToAdjust(null);
+      setImageEditIndex(null);
+      return;
+    }
+
+    updatedImages.push(newImage);
+    selectedImagesRef.current = updatedImages;
+    setSelectedImages(updatedImages);
+
+    const remaining = imageQueue.slice(1);
+    setImageQueue(remaining);
+    setImageToAdjust(remaining[0] ?? null);
+  }
+
+  function cancelImageAdjustments() {
+    setImageQueue([]);
+    setImageToAdjust(null);
+    setImageEditIndex(null);
   }
 
   async function handleSubmit(event) {
@@ -179,14 +217,14 @@ export default function CreateActivityForm() {
               id="activity-images"
               className="campus-input"
               type="file"
-              accept={ACTIVITY_IMAGE_TYPES.join(',')}
+              accept="image/*,.heic,.heics,.heif,.heifs,.tif,.tiff"
               multiple
               onChange={handleImageChange}
-              disabled={saving}
+              disabled={saving || Boolean(imageToAdjust)}
               aria-describedby="activity-image-help"
             />
             <p id="activity-image-help" className="activity-image-help">
-              Iki {ACTIVITY_IMAGE_LIMIT} JPG, PNG arba WebP nuotraukų,
+              Iki {ACTIVITY_IMAGE_LIMIT} įvairių formatų nuotraukų,
               kiekviena iki 5 MB.
             </p>
 
@@ -196,6 +234,16 @@ export default function CreateActivityForm() {
                   <figure className="activity-image-preview" key={previewUrl}>
                     <img src={previewUrl} alt={`Pasirinkta: ${file.name}`} />
                     <figcaption>{file.name}</figcaption>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setImageToAdjust(file);
+                        setImageEditIndex(index);
+                      }}
+                      disabled={saving || Boolean(imageToAdjust)}
+                    >
+                      Koreguoti
+                    </button>
                     <button
                       type="button"
                       onClick={() => replaceSelectedImages(
@@ -262,6 +310,16 @@ export default function CreateActivityForm() {
           </form>
         </BaseCard>
       </main>
+      {imageToAdjust && (
+        <ImageAdjustDialog
+          key={`${imageEditIndex ?? 'new'}-${imageToAdjust.name}`}
+          file={imageToAdjust}
+          aspectRatio={4 / 3}
+          title="Koreguoti veiklos nuotrauką"
+          onCancel={cancelImageAdjustments}
+          onApply={handleAdjustedImage}
+        />
+      )}
     </div>
   );
 }

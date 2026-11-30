@@ -9,6 +9,8 @@ function Input({
   value,
   onChange,
   required = false,
+  min,
+  max,
 }) {
   return (
     <div className="campus-input-group">
@@ -24,6 +26,8 @@ function Input({
         value={value}
         onChange={onChange}
         required={required}
+        min={min}
+        max={max}
       />
     </div>
   );

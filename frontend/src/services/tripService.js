@@ -1,4 +1,5 @@
 import { getSupabaseClient } from '../supabase/supabaseClient';
+import { getPublicStudentProfiles } from './profileService';
 
 const tripFields = `
   id,
@@ -40,11 +41,41 @@ export async function getTrips() {
     throw error;
   }
 
+  const tripsData = data ?? [];
+  const studentIds = tripsData.flatMap((trip) => [
+    trip.driver_id,
+    ...(trip.passengers ?? []).map((passenger) => passenger.passenger_id),
+  ]);
+  const studentProfiles = await getPublicStudentProfiles(studentIds);
+  const profilesById = new Map(
+    studentProfiles.map((profile) => [profile.student_id, profile])
+  );
+
   return {
     currentUserId: user.id,
-    trips: (data ?? []).map((trip) => ({
+    trips: tripsData.map((trip) => ({
       ...trip,
-      passengers: trip.passengers ?? [],
+      driverProfile: profilesById.get(trip.driver_id) ?? null,
+      passengers: (trip.passengers ?? []).map((passenger) => {
+        const profile = profilesById.get(passenger.passenger_id);
+        const profileName = [profile?.first_name, profile?.last_name]
+          .map((name) => name?.trim())
+          .filter(Boolean)
+          .join(' ');
+        const storedName = passenger.passenger_name?.trim();
+        const isPlaceholderName = /^(studentas|studentė)$/i.test(
+          storedName ?? ''
+        );
+
+        return {
+          ...passenger,
+          ...profile,
+          display_name:
+            profileName ||
+            (isPlaceholderName ? 'Vardas nenurodytas' : storedName) ||
+            'Vardas nenurodytas',
+        };
+      }),
       seatsLeft: Math.max(0, trip.passenger_seats - trip.seats_booked),
     })),
   };
@@ -103,7 +134,29 @@ async function callTripAction(functionName, tripId) {
 }
 
 export function joinTrip(tripId) {
-  return callTripAction('join_trip', tripId);
+  return joinTripWithProfile(tripId);
+}
+
+async function joinTripWithProfile(tripId) {
+  const client = getSupabaseClient();
+  const user = await getSignedInUser(client);
+  const { data: profile, error } = await client
+    .from('profiles')
+    .select('first_name, last_name')
+    .eq('id', user.id)
+    .maybeSingle();
+
+  if (error) {
+    throw error;
+  }
+
+  if (!profile?.first_name?.trim() || !profile?.last_name?.trim()) {
+    throw new Error(
+      'Prieš prisijungdami prie kelionės, „Mano profilyje“ įrašykite vardą ir pavardę.'
+    );
+  }
+
+  await callTripAction('join_trip', tripId);
 }
 
 export function leaveTrip(tripId) {

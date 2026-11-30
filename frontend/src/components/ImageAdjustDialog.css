@@ -1,0 +1,148 @@
+.image-adjust-overlay {
+  position: fixed;
+  z-index: 1100;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow-y: auto;
+  padding: 18px;
+  background: rgba(31, 18, 35, 0.64);
+}
+
+.image-adjust-dialog {
+  position: relative;
+  width: min(100%, 560px);
+  max-height: calc(100vh - 36px);
+  overflow-y: auto;
+  padding: 28px;
+  border: 1px solid #ead9e8;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 24px 70px rgba(27, 12, 31, 0.28);
+  color: #3b2940;
+}
+
+.image-adjust-dialog h2 {
+  margin: 0 44px 6px 0;
+  color: #351d39;
+  font-size: 23px;
+}
+
+.image-adjust-instructions {
+  margin: 0 0 16px;
+  color: #786b7a;
+  font-size: 14px;
+}
+
+.image-adjust-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: #fbf5fc;
+  color: #5d4862;
+  font-size: 25px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.image-adjust-preview {
+  position: relative;
+  display: grid;
+  min-height: 150px;
+  max-height: 42vh;
+  place-items: center;
+  overflow: hidden;
+  margin-bottom: 18px;
+  border-radius: 12px;
+  background: #f5eff6;
+}
+
+.image-adjust-preview canvas {
+  display: block;
+  max-width: 100%;
+  max-height: 42vh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.image-adjust-preview canvas:active {
+  cursor: grabbing;
+}
+
+.image-adjust-preview p {
+  position: absolute;
+  color: #786b7a;
+}
+
+.image-adjust-source {
+  display: none;
+}
+
+.image-adjust-control {
+  display: grid;
+  gap: 7px;
+  margin: 14px 0;
+  color: #49384d;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.image-adjust-control input {
+  width: 100%;
+  accent-color: #9d10a0;
+}
+
+.image-adjust-error {
+  margin: 12px 0;
+  color: #b91c1c;
+  font-size: 14px;
+}
+
+.image-adjust-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.image-adjust-actions button {
+  min-height: 42px;
+  padding: 9px 16px;
+  border: 1px solid #d8c6da;
+  border-radius: 10px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.image-adjust-cancel {
+  background: #fff;
+  color: #554658;
+}
+
+.image-adjust-save {
+  border-color: #8e2885 !important;
+  background: #8e2885;
+  color: #fff;
+}
+
+.image-adjust-actions button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+@media (max-width: 520px) {
+  .image-adjust-dialog {
+    padding: 22px 18px;
+  }
+}

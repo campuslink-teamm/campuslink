@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import AuthenticatedHeader from "../AuthenticatedHeader";
 import BaseCard from "./BaseCard";
 import Button from "./Button";
+import StudentProfileButton from "../StudentProfileButton";
 import { getActivityById } from "../../services/activityService";
 import "./ActivityDetail.css";
 
@@ -115,6 +116,10 @@ export default function ActivityDetail({ activityId, onBack }) {
             </div>
 
             <h1 className="activity-detail-title">{activity.title}</h1>
+            <div className="activity-detail-author">
+              <span>Veiklą įkėlė:</span>
+              <StudentProfileButton student={activity.authorProfile} />
+            </div>
 
             {Array.isArray(activity.image_urls) &&
               activity.image_urls.length > 0 && (
