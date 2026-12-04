@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import ForgotPasswordPage from './pages/ForgotPasswordPage';
 import ResetPasswordPage from './pages/ResetPasswordPage';
 import {
@@ -6,6 +7,7 @@ import {
   Route,
   Navigate,
   useNavigate,
+  useLocation,
   useParams
 } from 'react-router-dom';
 
@@ -21,10 +23,12 @@ import ActivityDetail from './components/ui/ActivityDetail';
 
 // Puslapių apsauga
 import ProtectedRoute from './components/ProtectedRoute';
+import { getSupabaseClient, isSupabaseConfigured } from './supabase/supabaseClient';
 
 export default function App() {
   return (
     <Router>
+      <PasswordRecoveryRedirect />
       <Routes>
         {/* Vieši puslapiai */}
         <Route path="/" element={<HomePage />} />
@@ -104,4 +108,35 @@ function ActivityDetailRoute() {
       onBack={() => navigate('/feed')}
     />
   );
+}
+// Supabase can return to the site's root after recovery (e.g. if the
+// redirect URL was not allowlisted). Open the password form instead of
+// leaving the user on the sign-in / registration landing page.
+function PasswordRecoveryRedirect() {
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  useEffect(() => {
+    if (!isSupabaseConfigured) return;
+
+    const isRecoveryCallback =
+      new URLSearchParams(location.search).get('type') === 'recovery' ||
+      new URLSearchParams(location.hash.slice(1)).get('type') === 'recovery';
+
+    if (isRecoveryCallback && location.pathname !== '/reset-password') {
+      navigate('/reset-password' + location.search + location.hash, { replace: true });
+    }
+
+    const { data: { subscription } } = getSupabaseClient().auth.onAuthStateChange(
+      (event) => {
+        if (event === 'PASSWORD_RECOVERY' && window.location.pathname !== '/reset-password') {
+          navigate('/reset-password', { replace: true });
+        }
+      }
+    );
+
+    return () => subscription.unsubscribe();
+  }, [location.pathname, location.search, location.hash, navigate]);
+
+  return null;
 }
