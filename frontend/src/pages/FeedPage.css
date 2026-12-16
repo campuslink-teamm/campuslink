@@ -127,6 +127,130 @@
     url("/images/bg-2.png");
 }
 
+.feed-posts-banner {
+  background-image:
+    linear-gradient(90deg, rgba(77, 31, 78, 0.82), rgba(77, 31, 78, 0.12)),
+    url("/images/home-bg2.webp");
+  background-position: center 42%;
+}
+
+.student-posts-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.student-post-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 12px;
+  padding: 18px;
+  border: 1px solid #ead9e8;
+  border-radius: 14px;
+  background: #fffafd;
+  text-align: left;
+  box-sizing: border-box;
+}
+
+.student-post-card h3 {
+  margin: 0;
+  color: #3b2940;
+  font-size: 18px;
+  line-height: 1.3;
+}
+
+.student-post-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.student-post-card-head time {
+  color: #8a7d8c;
+  font-size: 12px;
+}
+
+.student-post-type {
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: #f2e8f4;
+  color: #7a2578;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.student-post-type-survey {
+  background: #e8f3ff;
+  color: #30648e;
+}
+
+.student-post-type-project_help {
+  background: #f5edff;
+  color: #7645a5;
+}
+
+.student-post-type-work_help {
+  background: #fff0df;
+  color: #9a6022;
+}
+
+.student-post-description {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 0;
+  color: #625367;
+  font-size: 14px;
+  line-height: 1.45;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+}
+
+.student-post-deadline {
+  color: #8e2885;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.student-post-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 4px;
+  border-top: 1px solid #eee3ed;
+}
+
+.student-post-actions button {
+  min-height: 36px;
+  padding: 7px 11px;
+  border: 1px solid #d7c7da;
+  border-radius: 9px;
+  background: #fff;
+  color: #643c67;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.student-post-actions button.danger {
+  border-color: #efbcc7;
+  color: #a51d3d;
+}
+
+.student-post-actions button:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.student-post-link {
+  width: fit-content;
+  color: #9d10a0;
+  font-size: 14px;
+  font-weight: 800;
+}
+
 .feed-section-banner h2 {
   margin: 0 0 7px;
   color: #fff;
@@ -332,6 +456,10 @@
   .activities-grid {
     grid-template-columns: repeat(2, 1fr);
   }
+
+  .student-posts-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 768px) {
@@ -352,6 +480,10 @@
   }
 
   .feed-trips-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .student-posts-grid {
     grid-template-columns: 1fr;
   }
 

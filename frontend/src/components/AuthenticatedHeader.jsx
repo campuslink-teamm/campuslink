@@ -4,6 +4,7 @@ import './AuthenticatedHeader.css';
 
 const navigationLinks = [
   { to: '/trips', label: 'Kelionės' },
+  { to: '/create-post', label: 'Naujas įrašas' },
   { to: '/my-listings', label: 'Mano skelbimai' },
   { to: '/profile', label: 'Mano profilis' },
 ];

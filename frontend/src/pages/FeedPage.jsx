@@ -6,6 +6,10 @@ import AuthenticatedHeader from '../components/AuthenticatedHeader';
 import StudentProfileButton from '../components/StudentProfileButton';
 import { getActivities } from '../services/activityService';
 import { getTrips } from '../services/tripService';
+import {
+  deleteStudentPost,
+  getStudentPosts,
+} from '../services/studentPostService';
 
 import './FeedPage.css';
 
@@ -16,6 +20,11 @@ export default function FeedPage() {
   const [loadError, setLoadError] = useState('');
   const [tripsLoading, setTripsLoading] = useState(true);
   const [tripsError, setTripsError] = useState('');
+  const [posts, setPosts] = useState([]);
+  const [postsLoading, setPostsLoading] = useState(true);
+  const [postsError, setPostsError] = useState('');
+  const [postActionError, setPostActionError] = useState('');
+  const [postActionId, setPostActionId] = useState('');
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -61,10 +70,47 @@ export default function FeedPage() {
 
     loadTrips();
 
+    async function loadPosts() {
+      try {
+        const data = await getStudentPosts();
+        if (active) {
+          setPosts(data.slice(0, 6));
+          setPostsError('');
+        }
+      } catch (error) {
+        if (active) {
+          setPostsError(error.message || 'Nepavyko įkelti įrašų.');
+        }
+      } finally {
+        if (active) {
+          setPostsLoading(false);
+        }
+      }
+    }
+
+    loadPosts();
+
     return () => {
       active = false;
     };
   }, []);
+
+  async function handleDeletePost(post) {
+    if (!window.confirm('Ar tikrai norite pašalinti šį įrašą?')) {
+      return;
+    }
+
+    setPostActionId(post.id);
+    setPostActionError('');
+    try {
+      await deleteStudentPost(post.id);
+      setPosts((current) => current.filter(({ id }) => id !== post.id));
+    } catch (error) {
+      setPostActionError(error.message || 'Nepavyko pašalinti įrašo.');
+    } finally {
+      setPostActionId('');
+    }
+  }
 
   return (
     <div className="auth-page feed-page-wrapper">
@@ -83,8 +129,113 @@ export default function FeedPage() {
               Atrask veiklas, rask bendrakeleivių ir prisijunk!
             </p>
           </div>
-
+          <Button onClick={() => navigate('/create-post')}>+ Sukurti įrašą</Button>
         </div>
+
+        <section
+          className="feed-content-section"
+          aria-labelledby="feed-posts-title"
+        >
+          <div className="feed-section-banner feed-posts-banner">
+            <div>
+              <h2 id="feed-posts-title">Studentų įrašai</h2>
+              <p>Apklausos, projektų klausimai ir prašymai pagalbos.</p>
+            </div>
+            <Button onClick={() => navigate('/create-post')}>
+              Sukurti įrašą
+            </Button>
+          </div>
+
+          {postsLoading ? (
+            <p className="feed-trips-status">Kraunami įrašai...</p>
+          ) : postsError ? (
+            <p className="feed-trips-status" role="alert">{postsError}</p>
+          ) : posts.length > 0 ? (
+            <div className="student-posts-grid">
+              {postActionError && (
+                <p className="feed-trips-status" role="alert">
+                  {postActionError}
+                </p>
+              )}
+              {posts.map((post) => {
+                const labels = {
+                  survey: 'Apklausa',
+                  project_help: 'Projekto pagalba',
+                  work_help: 'Darbo pagalba',
+                };
+
+                return (
+                  <article className="student-post-card" key={post.id}>
+                    <div className="student-post-card-head">
+                      <span className={`student-post-type student-post-type-${post.post_type}`}>
+                        {labels[post.post_type] ?? 'Įrašas'}
+                      </span>
+                      <time>
+                        {new Date(post.created_at).toLocaleDateString('lt-LT', {
+                          day: 'numeric',
+                          month: 'short',
+                        })}
+                      </time>
+                    </div>
+                    <h3>{post.title}</h3>
+                    <p className="student-post-description">{post.description}</p>
+                    {post.deadline && (
+                      <p className="student-post-deadline">
+                        Terminas:{' '}
+                        {new Date(post.deadline).toLocaleString('lt-LT', {
+                          day: 'numeric',
+                          month: 'short',
+                          hour: '2-digit',
+                          minute: '2-digit',
+                        })}
+                      </p>
+                    )}
+                    {post.survey_url && (
+                      <a
+                        className="student-post-link"
+                        href={post.survey_url}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        Atsakyti į apklausą
+                      </a>
+                    )}
+                    <div className="feed-activity-author">
+                      <span>Įkėlė:</span>
+                      <StudentProfileButton student={post.authorProfile} />
+                    </div>
+                    {(post.canEdit || post.canDelete) && (
+                      <div className="student-post-actions">
+                        {post.canEdit && (
+                          <button
+                            type="button"
+                            onClick={() => navigate(`/edit-post/${post.id}`)}
+                          >
+                            Redaguoti
+                          </button>
+                        )}
+                        {post.canDelete && (
+                          <button
+                            type="button"
+                            className="danger"
+                            onClick={() => handleDeletePost(post)}
+                            disabled={postActionId === post.id}
+                          >
+                            {postActionId === post.id ? 'Šalinama...' : 'Pašalinti'}
+                          </button>
+                        )}
+                      </div>
+                    )}
+                  </article>
+                );
+              })}
+            </div>
+          ) : (
+            <p className="feed-trips-status">
+              Įrašų dar nėra. Paskelbk pirmas!
+            </p>
+          )}
+        </section>
 
         <section
           className="feed-content-section"

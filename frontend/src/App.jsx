@@ -20,6 +20,7 @@ import MyListingsPage from './pages/MyListingsPage'; // Pridėtas Mano skelbimų
 import CreateActivityForm from './components/ui/CreateActivityForm';
 import TripsPage from './pages/TripPage';
 import ActivityDetail from './components/ui/ActivityDetail';
+import CreatePostPage from './pages/CreatePostPage';
 
 // Puslapių apsauga
 import ProtectedRoute from './components/ProtectedRoute';
@@ -71,6 +72,22 @@ export default function App() {
           element={
             <ProtectedRoute>
               <CreateActivityForm />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/create-post"
+          element={
+            <ProtectedRoute>
+              <CreatePostPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/edit-post/:postId"
+          element={
+            <ProtectedRoute>
+              <CreatePostPage />
             </ProtectedRoute>
           }
         />
