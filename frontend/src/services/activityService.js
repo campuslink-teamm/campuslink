@@ -89,17 +89,42 @@ async function rollbackActivityCreation(client, userId, activityId, filePaths, c
   throw cause;
 }
 
-export async function getActivities() {
-  const { data, error } = await getSupabaseClient()
+function createActivitiesQuery({ category, limit } = {}) {
+  let query = getSupabaseClient()
     .from('activities')
     .select(activityFields)
-    .order('starts_at', { ascending: true });
+    .order('created_at', { ascending: false });
+
+  if (category) {
+    query = query.eq('category', category);
+  }
+  if (Number.isInteger(limit) && limit > 0) {
+    query = query.limit(limit);
+  }
+
+  return query;
+}
+
+export async function getActivities(options = {}) {
+  const { data, error } = await createActivitiesQuery(options);
 
   if (error) {
     throw error;
   }
 
   return addActivityAuthors(data ?? []);
+}
+
+export async function getActivityPreviews(categories, limit = 3) {
+  const results = await Promise.all(
+    categories.map(async (category) => {
+      const { data, error } = await createActivitiesQuery({ category, limit });
+      if (error) throw error;
+      return data ?? [];
+    })
+  );
+
+  return addActivityAuthors(results.flat());
 }
 
 export async function getActivityById(id) {

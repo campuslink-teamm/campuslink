@@ -21,6 +21,7 @@ import CreateActivityForm from './components/ui/CreateActivityForm';
 import TripsPage from './pages/TripPage';
 import ActivityDetail from './components/ui/ActivityDetail';
 import CreatePostPage from './pages/CreatePostPage';
+import ListingsPage from './pages/ListingsPage';
 
 // Puslapių apsauga
 import ProtectedRoute from './components/ProtectedRoute';
@@ -44,6 +45,15 @@ export default function App() {
           element={
             <ProtectedRoute>
               <FeedPage />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/listings"
+          element={
+            <ProtectedRoute>
+              <ListingsPage />
             </ProtectedRoute>
           }
         />

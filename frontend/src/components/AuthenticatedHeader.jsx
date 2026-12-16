@@ -3,9 +3,12 @@ import { Link, NavLink } from 'react-router-dom';
 import './AuthenticatedHeader.css';
 
 const navigationLinks = [
-  { to: '/trips', label: 'Kelionės' },
-  { to: '/create-post', label: 'Naujas įrašas' },
+  { to: '/feed', label: 'Pagrindinis' },
+  { to: '/listings', label: 'Visi skelbimai' },
   { to: '/my-listings', label: 'Mano skelbimai' },
+  { to: '/create', label: 'Naujas skelbimas' },
+  { to: '/create-post', label: 'Naujas įrašas' },
+  { to: '/trips', label: 'Kelionės' },
   { to: '/profile', label: 'Mano profilis' },
 ];
 
