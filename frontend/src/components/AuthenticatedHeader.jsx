@@ -5,9 +5,8 @@ import './AuthenticatedHeader.css';
 const navigationLinks = [
   { to: '/feed', label: 'Pagrindinis' },
   { to: '/listings', label: 'Visi skelbimai' },
+  { to: '/student-posts', label: 'Studentų įrašai' },
   { to: '/my-listings', label: 'Mano skelbimai' },
-  { to: '/create', label: 'Naujas skelbimas' },
-  { to: '/create-post', label: 'Naujas įrašas' },
   { to: '/trips', label: 'Kelionės' },
   { to: '/profile', label: 'Mano profilis' },
 ];

@@ -22,6 +22,7 @@ import TripsPage from './pages/TripPage';
 import ActivityDetail from './components/ui/ActivityDetail';
 import CreatePostPage from './pages/CreatePostPage';
 import ListingsPage from './pages/ListingsPage';
+import StudentPostsPage from './pages/StudentPostsPage';
 
 // Puslapių apsauga
 import ProtectedRoute from './components/ProtectedRoute';
@@ -54,6 +55,15 @@ export default function App() {
           element={
             <ProtectedRoute>
               <ListingsPage />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/student-posts"
+          element={
+            <ProtectedRoute>
+              <StudentPostsPage />
             </ProtectedRoute>
           }
         />

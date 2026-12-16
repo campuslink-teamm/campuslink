@@ -64,11 +64,12 @@ export default function ListingsPage() {
       <main className="feed-main-content">
         <header className="listings-page-header">
           <div>
+            <span className="listings-eyebrow">CampusLink veiklos</span>
             <h1 className="feed-title">
               {categoryLabel ? `${categoryLabel} skelbimai` : 'Visi skelbimai'}
             </h1>
             <p className="feed-subtitle">
-              Peržiūrėkite studentų paskelbtas veiklas ir atraskite, kas vyksta.
+              Atraskite veiklas, raskite bendraminčių ir prisijunkite prie studentų bendruomenės.
             </p>
           </div>
           <Button onClick={() => navigate('/create')}>+ Naujas skelbimas</Button>
@@ -86,6 +87,11 @@ export default function ListingsPage() {
               <option key={value} value={value}>{label}</option>
             ))}
           </select>
+          {!loading && !error && (
+            <span className="listings-result-count">
+              {listings.length} {listings.length === 1 ? 'skelbimas' : 'skelbimų'}
+            </span>
+          )}
         </div>
 
         {loading ? (
@@ -98,7 +104,7 @@ export default function ListingsPage() {
             </Button>
           </div>
         ) : listings.length > 0 ? (
-          <div className="activities-grid">
+          <div className="activities-grid listings-results">
             {listings.map((listing) => (
               <ActivityCard
                 key={listing.id}

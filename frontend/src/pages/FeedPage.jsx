@@ -7,10 +7,7 @@ import StudentProfileButton from '../components/StudentProfileButton';
 import { getActivityPreviews } from '../services/activityService';
 import { activityCategories } from '../data/activityCategories';
 import { getTrips } from '../services/tripService';
-import {
-  deleteStudentPost,
-  getStudentPosts,
-} from '../services/studentPostService';
+import { getStudentPosts } from '../services/studentPostService';
 
 import './FeedPage.css';
 
@@ -24,8 +21,6 @@ export default function FeedPage() {
   const [posts, setPosts] = useState([]);
   const [postsLoading, setPostsLoading] = useState(true);
   const [postsError, setPostsError] = useState('');
-  const [postActionError, setPostActionError] = useState('');
-  const [postActionId, setPostActionId] = useState('');
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -78,7 +73,7 @@ export default function FeedPage() {
       try {
         const data = await getStudentPosts();
         if (active) {
-          setPosts(data.slice(0, 6));
+          setPosts(data.slice(0, 3));
           setPostsError('');
         }
       } catch (error) {
@@ -99,23 +94,6 @@ export default function FeedPage() {
     };
   }, []);
 
-  async function handleDeletePost(post) {
-    if (!window.confirm('Ar tikrai norite pašalinti šį įrašą?')) {
-      return;
-    }
-
-    setPostActionId(post.id);
-    setPostActionError('');
-    try {
-      await deleteStudentPost(post.id);
-      setPosts((current) => current.filter(({ id }) => id !== post.id));
-    } catch (error) {
-      setPostActionError(error.message || 'Nepavyko pašalinti įrašo.');
-    } finally {
-      setPostActionId('');
-    }
-  }
-
   return (
     <div className="auth-page feed-page-wrapper">
       <AuthenticatedHeader />
@@ -133,7 +111,6 @@ export default function FeedPage() {
               Atrask veiklas, rask bendrakeleivių ir prisijunk!
             </p>
           </div>
-          <Button onClick={() => navigate('/create')}>+ Naujas skelbimas</Button>
         </div>
 
         <section
@@ -145,8 +122,8 @@ export default function FeedPage() {
               <h2 id="feed-posts-title">Studentų įrašai</h2>
               <p>Apklausos, projektų klausimai ir prašymai pagalbos.</p>
             </div>
-            <Button onClick={() => navigate('/create-post')}>
-              Sukurti įrašą
+            <Button onClick={() => navigate('/student-posts')}>
+              Visi studentų įrašai
             </Button>
           </div>
 
@@ -156,11 +133,6 @@ export default function FeedPage() {
             <p className="feed-trips-status" role="alert">{postsError}</p>
           ) : posts.length > 0 ? (
             <div className="student-posts-grid">
-              {postActionError && (
-                <p className="feed-trips-status" role="alert">
-                  {postActionError}
-                </p>
-              )}
               {posts.map((post) => {
                 const labels = {
                   survey: 'Apklausa',
@@ -208,35 +180,13 @@ export default function FeedPage() {
                       <span>Įkėlė:</span>
                       <StudentProfileButton student={post.authorProfile} />
                     </div>
-                    {(post.canEdit || post.canDelete) && (
-                      <div className="student-post-actions">
-                        {post.canEdit && (
-                          <button
-                            type="button"
-                            onClick={() => navigate(`/edit-post/${post.id}`)}
-                          >
-                            Redaguoti
-                          </button>
-                        )}
-                        {post.canDelete && (
-                          <button
-                            type="button"
-                            className="danger"
-                            onClick={() => handleDeletePost(post)}
-                            disabled={postActionId === post.id}
-                          >
-                            {postActionId === post.id ? 'Šalinama...' : 'Pašalinti'}
-                          </button>
-                        )}
-                      </div>
-                    )}
                   </article>
                 );
               })}
             </div>
           ) : (
             <p className="feed-trips-status">
-              Įrašų dar nėra. Paskelbk pirmas!
+              Naujų įrašų kol kas nėra.
             </p>
           )}
         </section>

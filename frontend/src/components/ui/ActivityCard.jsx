@@ -1,4 +1,5 @@
 import BaseCard from "./BaseCard";
+import { activityCategories } from "../../data/activityCategories";
 import "./ActivityCard.css";
 
 export default function ActivityCard({
@@ -17,6 +18,9 @@ export default function ActivityCard({
       timeStyle: "short",
     });
   };
+  const categoryLabel = activityCategories.find(
+    ({ value }) => value === activity.category
+  )?.label ?? activity.category;
 
   return (
     <div
@@ -32,22 +36,32 @@ export default function ActivityCard({
       }}
     >
       <BaseCard>
-        {activity.image && (
-          <div className="activity-card-image-wrapper">
-          <img
-            src={activity.image}
-            alt={activity.title}
-            className="activity-card-image"
-          />
-          </div>
-        )}
+        <div className={`activity-card-image-wrapper ${activity.image ? '' : 'activity-card-image-placeholder'}`}>
+          {activity.image ? (
+            <img
+              src={activity.image}
+              alt=""
+              className="activity-card-image"
+            />
+          ) : (
+            <span className="activity-card-placeholder-mark" aria-hidden="true">
+              ✦
+            </span>
+          )}
+          {categoryLabel && (
+            <span className="activity-card-category">{categoryLabel}</span>
+          )}
+        </div>
 
         <div className="activity-card-content">
           <h3 className="activity-card-title">{activity.title}</h3>
           <p className="activity-card-description">{activity.description}</p>
 
           <div className="activity-card-meta">
-            <span>{formatDate(activity.starts_at)}</span>
+            <span aria-hidden="true">◷</span>
+            <time dateTime={activity.starts_at}>
+              {formatDate(activity.starts_at)}
+            </time>
           </div>
           {activity.location && (
             <p className="activity-card-location">{activity.location}</p>
