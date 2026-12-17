@@ -409,6 +409,22 @@
   gap: 24px;
 }
 
+.home-featured-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 20px;
+}
+
+.home-activity-preview {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.home-activity-preview .feed-activity-author {
+  margin: 0 4px;
+}
+
 /* Kortelių stiliaus suderinimas */
 .activity-card-item {
   border: 2px solid #e879f9;

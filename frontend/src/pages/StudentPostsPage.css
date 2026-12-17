@@ -129,40 +129,22 @@
   height: 104px;
   overflow: hidden;
   border-radius: 13px;
-  background:
-    linear-gradient(120deg, rgba(77, 29, 82, 0.28), rgba(77, 29, 82, 0.08)),
-    url('/images/home-bg2.webp') center 43% / cover no-repeat,
-    linear-gradient(135deg, #efd9ef, #dce5f5);
+  background: url('/images/home-bg2.webp') center 43% / cover no-repeat;
   color: #fff;
 }
 
 .student-post-thumbnail::after {
   position: absolute;
   inset: 0;
-  background: linear-gradient(110deg, rgba(76, 29, 75, 0.42), rgba(76, 29, 75, 0.05));
+  background: linear-gradient(110deg, rgba(30, 20, 38, 0.14), rgba(30, 20, 38, 0.02));
   content: '';
 }
 
 .student-post-thumbnail-project_help {
-  background-image:
-    linear-gradient(120deg, rgba(71, 35, 122, 0.6), rgba(71, 35, 122, 0.12)),
-    url('/images/home-bg2.webp'),
-    linear-gradient(135deg, #efd9ef, #dce5f5);
   background-position: center 58%;
 }
 
-.student-post-thumbnail-survey {
-  background-image:
-    linear-gradient(120deg, rgba(29, 73, 117, 0.58), rgba(29, 73, 117, 0.1)),
-    url('/images/home-bg2.webp'),
-    linear-gradient(135deg, #efd9ef, #dce5f5);
-}
-
 .student-post-thumbnail-work_help {
-  background-image:
-    linear-gradient(120deg, rgba(132, 75, 24, 0.58), rgba(132, 75, 24, 0.12)),
-    url('/images/home-bg2.webp'),
-    linear-gradient(135deg, #efd9ef, #dce5f5);
   background-position: center 68%;
 }
 

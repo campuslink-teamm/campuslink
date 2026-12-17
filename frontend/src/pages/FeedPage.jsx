@@ -4,8 +4,8 @@ import { useNavigate } from 'react-router-dom';
 import Button from '../components/ui/Button';
 import AuthenticatedHeader from '../components/AuthenticatedHeader';
 import StudentProfileButton from '../components/StudentProfileButton';
-import { getActivityPreviews } from '../services/activityService';
-import { activityCategories } from '../data/activityCategories';
+import ActivityCard from '../components/ui/ActivityCard';
+import { getActivities } from '../services/activityService';
 import { getTrips } from '../services/tripService';
 import { getStudentPosts } from '../services/studentPostService';
 
@@ -28,10 +28,7 @@ export default function FeedPage() {
 
     async function loadActivities() {
       try {
-        const data = await getActivityPreviews(
-          activityCategories.map(({ value }) => value),
-          3
-        );
+        const data = await getActivities({ limit: 4 });
         if (active) {
           setActivities(data);
           setLoadError('');
@@ -200,93 +197,50 @@ export default function FeedPage() {
           )}
         </section>
 
-        {activityCategories.map(({ value, label }) => {
-          const categoryActivities = activities.filter(
-            (activity) => activity.category === value
-          );
-          const allListingsUrl = `/listings?category=${encodeURIComponent(value)}`;
+        <section
+          className="feed-content-section"
+          aria-labelledby="feed-activities-title"
+        >
+          <div className="feed-section-banner feed-activities-banner">
+            <div>
+              <h2 id="feed-activities-title">Naujausi skelbimai</h2>
+              <p>Naujausios veiklos iš visų temų.</p>
+            </div>
+            <Button onClick={() => navigate('/listings')}>
+              Visi skelbimai
+            </Button>
+          </div>
 
-          return (
-            <section
-              className="feed-content-section"
-              aria-labelledby={`feed-category-${value}`}
-              key={value}
-            >
-              <div className="feed-section-banner feed-activities-banner">
-                <div>
-                  <h2 id={`feed-category-${value}`}>{label}</h2>
-                  <p>Naujausi studentų skelbimai šioje kategorijoje.</p>
-                </div>
-                <Button onClick={() => navigate(allListingsUrl)}>
-                  Visi kategorijos skelbimai
-                </Button>
-              </div>
-
-              {loading ? (
-                <p className="activities-status">Kraunami skelbimai...</p>
-              ) : loadError ? (
-                <div className="activities-status" role="alert">
-                  <p>{loadError}</p>
-                  <Button onClick={() => window.location.reload()}>
-                    Bandyti dar kartą
-                  </Button>
-                </div>
-              ) : categoryActivities.length > 0 ? (
-                <div className="activities-grid">
-                  {categoryActivities.map((activity) => (
-                    <article
-                      className="feed-trip-card feed-activity-card"
-                      key={activity.id}
-                    >
-                      <button
-                        className="feed-activity-open"
-                        type="button"
-                        onClick={() => navigate(`/activities/${activity.id}`)}
-                      >
-                        {activity.image && (
-                          <img
-                            className="feed-activity-image"
-                            src={activity.image}
-                            alt=""
-                          />
-                        )}
-                        <p className="feed-trip-date">
-                          {new Date(activity.starts_at).toLocaleString('lt-LT', {
-                            weekday: 'short',
-                            day: 'numeric',
-                            month: 'long',
-                            hour: '2-digit',
-                            minute: '2-digit',
-                          })}
-                        </p>
-                        <h3 className="feed-activity-title">{activity.title}</h3>
-                        {activity.location && (
-                          <p className="feed-activity-location">
-                            {activity.location}
-                          </p>
-                        )}
-                        <p className="feed-activity-description">
-                          {activity.description}
-                        </p>
-                      </button>
-                      <div className="feed-activity-author">
-                        <span>Įkėlė:</span>
-                        <StudentProfileButton student={activity.authorProfile} />
-                      </div>
-                    </article>
-                  ))}
-                </div>
-              ) : (
-                <div className="no-activities">
-                  <p>Šioje kategorijoje skelbimų dar nėra.</p>
-                  <Button onClick={() => navigate(allListingsUrl)}>
-                    Peržiūrėti visus skelbimus
-                  </Button>
-                </div>
-              )}
-            </section>
-          );
-        })}
+          {loading ? (
+            <p className="activities-status">Kraunami skelbimai...</p>
+          ) : loadError ? (
+            <div className="activities-status" role="alert">
+              <p>{loadError}</p>
+              <Button onClick={() => window.location.reload()}>
+                Bandyti dar kartą
+              </Button>
+            </div>
+          ) : activities.length > 0 ? (
+            <div className="activities-grid home-featured-grid">
+              {activities.map((activity) => (
+                <article className="home-activity-preview" key={activity.id}>
+                  <ActivityCard
+                    activity={activity}
+                    onClick={() => navigate(`/activities/${activity.id}`)}
+                  />
+                  <div className="feed-activity-author">
+                    <span>Įkėlė:</span>
+                    <StudentProfileButton student={activity.authorProfile} />
+                  </div>
+                </article>
+              ))}
+            </div>
+          ) : (
+            <div className="no-activities">
+              <p>Skelbimų dar nėra.</p>
+            </div>
+          )}
+        </section>
 
         <section
           className="feed-content-section"

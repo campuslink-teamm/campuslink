@@ -36,18 +36,12 @@ export default function ActivityCard({
       }}
     >
       <BaseCard>
-        <div className={`activity-card-image-wrapper ${activity.image ? '' : 'activity-card-image-placeholder'}`}>
-          {activity.image ? (
-            <img
-              src={activity.image}
-              alt=""
-              className="activity-card-image"
-            />
-          ) : (
-            <span className="activity-card-placeholder-mark" aria-hidden="true">
-              ✦
-            </span>
-          )}
+        <div className="activity-card-image-wrapper">
+          <img
+            src={activity.image || '/images/home-bg2.webp'}
+            alt=""
+            className="activity-card-image"
+          />
           {categoryLabel && (
             <span className="activity-card-category">{categoryLabel}</span>
           )}
