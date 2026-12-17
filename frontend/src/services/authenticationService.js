@@ -1,6 +1,62 @@
 
 import { getSupabaseClient } from '../supabase/supabaseClient';
 
+async function restoreMissingRegistrationProfile(user) {
+  const client = getSupabaseClient();
+  const metadata = user.user_metadata ?? {};
+  const parsedStudyYear = Number(metadata.study_year);
+  const profileValues = {
+    first_name:
+      typeof metadata.first_name === 'string' ? metadata.first_name.trim() : '',
+    last_name:
+      typeof metadata.last_name === 'string' ? metadata.last_name.trim() : '',
+    school: typeof metadata.school === 'string' ? metadata.school.trim() : '',
+    study_year:
+      Number.isInteger(parsedStudyYear) &&
+      parsedStudyYear >= 1 &&
+      parsedStudyYear <= 10
+        ? parsedStudyYear
+        : null,
+    study_or_profession:
+      typeof metadata.study_or_profession === 'string'
+        ? metadata.study_or_profession.trim()
+        : '',
+  };
+
+  const { data: profile, error: profileError } = await client
+    .from('profiles')
+    .select(
+      'first_name, last_name, school, study_year, study_or_profession'
+    )
+    .eq('id', user.id)
+    .maybeSingle();
+
+  if (profileError) throw profileError;
+
+  const hasSavedRegistrationData =
+    profile &&
+    (profile.first_name?.trim() ||
+      profile.last_name?.trim() ||
+      profile.school?.trim() ||
+      profile.study_year !== null ||
+      profile.study_or_profession?.trim());
+  if (hasSavedRegistrationData) return;
+
+  const hasMetadata =
+    profileValues.first_name ||
+    profileValues.last_name ||
+    profileValues.school ||
+    profileValues.study_year !== null ||
+    profileValues.study_or_profession;
+  if (!hasMetadata) return;
+
+  const { error } = await client.from('profiles').upsert(
+    { id: user.id, ...profileValues },
+    { onConflict: 'id' }
+  );
+  if (error) throw error;
+}
+
 // Student registration
 export async function registerUser(email, password, profile) {
   const { data, error } = await getSupabaseClient().auth.signUp({
@@ -21,6 +77,10 @@ export async function registerUser(email, password, profile) {
     throw error;
   }
 
+  if (data.session && data.user) {
+    await restoreMissingRegistrationProfile(data.user);
+  }
+
   return data;
 }
 
@@ -34,6 +94,10 @@ export async function loginUser(email, password) {
 
   if (error) {
     throw error;
+  }
+
+  if (data.user) {
+    await restoreMissingRegistrationProfile(data.user);
   }
 
   return data;
