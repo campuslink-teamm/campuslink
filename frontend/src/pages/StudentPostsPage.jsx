@@ -97,11 +97,11 @@ export default function StudentPostsPage() {
     <div className="auth-page feed-page-wrapper student-posts-page">
       <AuthenticatedHeader />
       <main className="feed-main-content">
-        <header className="student-posts-hero">
+        <header className="feed-top-section student-posts-hero">
           <div className="student-posts-hero-copy">
             <span className="student-posts-eyebrow">CampusLink bendruomenė</span>
-            <h1>Idėjos, apklausos ir pagalba</h1>
-            <p>
+            <h1 className="feed-title">Idėjos, apklausos ir pagalba</h1>
+            <p className="feed-subtitle">
               Prisidėkite prie studentų projektų, pasidalinkite apklausa
               arba raskite pagalbos savo darbui.
             </p>

@@ -62,7 +62,7 @@ export default function ListingsPage() {
     <div className="auth-page feed-page-wrapper">
       <AuthenticatedHeader />
       <main className="feed-main-content">
-        <header className="listings-page-header">
+        <header className="feed-top-section listings-page-header">
           <div>
             <span className="listings-eyebrow">CampusLink veiklos</span>
             <h1 className="feed-title">
