@@ -17,6 +17,7 @@ function prepareStudentPost({
     typeof description === 'string' ? description.trim() : '';
   const cleanSurveyUrl =
     typeof surveyUrl === 'string' ? surveyUrl.trim() : '';
+  const cleanDeadline = typeof deadline === 'string' ? deadline.trim() : '';
 
   if (!validPostTypes.has(postType)) {
     throw new Error('Pasirinkite įrašo tipą.');
@@ -27,14 +28,54 @@ function prepareStudentPost({
   if (!cleanDescription) {
     throw new Error('Įrašykite aprašymą.');
   }
-  if (cleanSurveyUrl && !/^https?:\/\/\S+$/i.test(cleanSurveyUrl)) {
-    throw new Error('Nuoroda turi prasidėti http:// arba https://.');
+
+  let normalizedSurveyUrl = '';
+  if (cleanSurveyUrl) {
+    const urlWithProtocol = /^https?:\/\//i.test(cleanSurveyUrl)
+      ? cleanSurveyUrl
+      : `https://${cleanSurveyUrl}`;
+    let parsedUrl;
+    try {
+      parsedUrl = new URL(urlWithProtocol);
+    } catch {
+      throw new Error('Įrašykite tinkamą apklausos nuorodą.');
+    }
+    if (!['http:', 'https:'].includes(parsedUrl.protocol)) {
+      throw new Error('Apklausos nuoroda turi naudoti http:// arba https://.');
+    }
+    normalizedSurveyUrl = parsedUrl.toString();
   }
 
   let normalizedDeadline = null;
-  if (deadline) {
-    const parsedDeadline = new Date(deadline);
-    if (Number.isNaN(parsedDeadline.getTime())) {
+  if (cleanDeadline) {
+    const deadlineParts =
+      /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.(\d{1,3}))?)?$/.exec(
+        cleanDeadline
+      );
+    if (!deadlineParts) {
+      throw new Error('Nurodykite tinkamą terminą.');
+    }
+
+    const [, year, month, day, hour, minute, second = '0', millisecond = '0'] =
+      deadlineParts;
+    const parsedDeadline = new Date(
+      Number(year),
+      Number(month) - 1,
+      Number(day),
+      Number(hour),
+      Number(minute),
+      Number(second),
+      Number(millisecond.padEnd(3, '0'))
+    );
+    if (
+      Number.isNaN(parsedDeadline.getTime()) ||
+      parsedDeadline.getFullYear() !== Number(year) ||
+      parsedDeadline.getMonth() !== Number(month) - 1 ||
+      parsedDeadline.getDate() !== Number(day) ||
+      parsedDeadline.getHours() !== Number(hour) ||
+      parsedDeadline.getMinutes() !== Number(minute) ||
+      parsedDeadline.getSeconds() !== Number(second)
+    ) {
       throw new Error('Nurodykite tinkamą terminą.');
     }
     normalizedDeadline = parsedDeadline.toISOString();
@@ -44,7 +85,7 @@ function prepareStudentPost({
     post_type: postType,
     title: cleanTitle,
     description: cleanDescription,
-    survey_url: cleanSurveyUrl || null,
+    survey_url: normalizedSurveyUrl || null,
     deadline: normalizedDeadline,
   };
 }

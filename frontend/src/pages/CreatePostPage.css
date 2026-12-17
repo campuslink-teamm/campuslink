@@ -124,6 +124,12 @@
   font-family: inherit;
 }
 
+.survey-url-hint {
+  margin: -10px 0 18px;
+  color: #78697b;
+  font-size: 13px;
+}
+
 @media (max-width: 600px) {
   .create-post-wrapper {
     width: min(100% - 24px, 760px);

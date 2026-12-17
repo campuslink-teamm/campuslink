@@ -93,15 +93,6 @@ export default function CreatePostPage() {
       return;
     }
 
-    if (
-      form.postType === 'survey' &&
-      form.surveyUrl &&
-      !/^https?:\/\/\S+$/i.test(form.surveyUrl.trim())
-    ) {
-      setError('Nuoroda turi prasidėti http:// arba https://.');
-      return;
-    }
-
     setSaving(true);
     try {
       if (editing) {
@@ -203,14 +194,20 @@ export default function CreatePostPage() {
             </div>
 
             {form.postType === 'survey' && (
-              <Input
-                id="post-survey-url"
-                label="Apklausos nuoroda"
-                type="url"
-                placeholder="https://..."
-                value={form.surveyUrl}
-                onChange={handleChange('surveyUrl')}
-              />
+              <>
+                <Input
+                  id="post-survey-url"
+                  label="Apklausos nuoroda"
+                  type="text"
+                  placeholder="docs.google.com/forms/..."
+                  value={form.surveyUrl}
+                  onChange={handleChange('surveyUrl')}
+                />
+                <p className="survey-url-hint">
+                  Įklijuokite Google Forms nuorodą; https:// pradžioje galima
+                  nenurodyti.
+                </p>
+              </>
             )}
 
             <Input
