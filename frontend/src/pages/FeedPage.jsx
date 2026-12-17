@@ -139,9 +139,18 @@ export default function FeedPage() {
                   project_help: 'Projekto pagalba',
                   work_help: 'Darbo pagalba',
                 };
+                const icons = {
+                  survey: '◉',
+                  project_help: '✦',
+                  work_help: '▤',
+                };
 
                 return (
                   <article className="student-post-card" key={post.id}>
+                    <div className={`student-post-thumbnail student-post-thumbnail-${post.post_type}`}>
+                      <span aria-hidden="true">{icons[post.post_type] ?? '✦'}</span>
+                      <small>CampusLink</small>
+                    </div>
                     <div className="student-post-card-head">
                       <span className={`student-post-type student-post-type-${post.post_type}`}>
                         {labels[post.post_type] ?? 'Įrašas'}

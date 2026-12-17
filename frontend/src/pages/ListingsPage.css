@@ -104,6 +104,10 @@
   flex: 1;
 }
 
+.listings-results .activity-card-image-wrapper {
+  height: 138px;
+}
+
 .listings-results .activity-card-description {
   min-height: 3.9em;
 }

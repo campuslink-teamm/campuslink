@@ -22,6 +22,11 @@ const postTypeLabels = {
   project_help: 'Projekto pagalba',
   work_help: 'Darbo pagalba',
 };
+const postTypeIcons = {
+  survey: '◉',
+  project_help: '✦',
+  work_help: '▤',
+};
 
 function formatDate(value, options = { day: 'numeric', month: 'short' }) {
   return new Date(value).toLocaleDateString('lt-LT', options);
@@ -142,6 +147,12 @@ export default function StudentPostsPage() {
           <div className="student-posts-grid student-posts-page-grid">
             {visiblePosts.map((post) => (
               <article className="student-post-card student-post-page-card" key={post.id}>
+                <div className={`student-post-thumbnail student-post-thumbnail-${post.post_type}`}>
+                  <span aria-hidden="true">
+                    {postTypeIcons[post.post_type] ?? '✦'}
+                  </span>
+                  <small>CampusLink</small>
+                </div>
                 <div className="student-post-card-head">
                   <span className={`student-post-type student-post-type-${post.post_type}`}>
                     {postTypeLabels[post.post_type] ?? 'Įrašas'}

@@ -109,9 +109,13 @@ export default function CreatePostPage() {
       } else {
         await createStudentPost(form);
       }
-      navigate('/feed', { replace: true });
+      navigate('/student-posts', { replace: true });
     } catch (submitError) {
-      setError(submitError.message || 'Nepavyko paskelbti įrašo.');
+      setError(
+        submitError instanceof TypeError && /fetch/i.test(submitError.message)
+          ? 'Nepavyko prisijungti prie Supabase. Patikrinkite interneto ryšį ir Supabase konfigūraciją.'
+          : submitError.message || 'Nepavyko paskelbti įrašo.'
+      );
     } finally {
       setSaving(false);
     }
@@ -223,7 +227,7 @@ export default function CreatePostPage() {
               <button
                 className="cancel-outline-btn"
                 type="button"
-                onClick={() => navigate('/feed')}
+                onClick={() => navigate('/student-posts')}
                 disabled={saving}
               >
                 Atšaukti
