@@ -96,6 +96,14 @@ export default function App() {
           }
         />
         <Route
+          path="/activities/:activityId/edit"
+          element={
+            <ProtectedRoute>
+              <CreateActivityForm />
+            </ProtectedRoute>
+          }
+        />
+        <Route
           path="/create-post"
           element={
             <ProtectedRoute>

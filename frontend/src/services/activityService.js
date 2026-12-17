@@ -17,9 +17,18 @@ const activityFields =
   'id, title, description, category, location, starts_at, author_id, created_at, image_urls';
 
 async function addActivityAuthors(activities) {
-  const profiles = await getPublicStudentProfiles(
-    activities.map((activity) => activity.author_id)
-  );
+  const client = getSupabaseClient();
+  const [{ data: authData, error: authError }, profiles] = await Promise.all([
+    client.auth.getUser(),
+    getPublicStudentProfiles(activities.map((activity) => activity.author_id)),
+  ]);
+  if (authError) throw authError;
+
+  const adminResult = authData.user
+    ? await client.rpc('is_current_user_admin')
+    : { data: false, error: null };
+  if (adminResult.error) throw adminResult.error;
+
   const profilesById = new Map(
     profiles.map((profile) => [profile.student_id, profile])
   );
@@ -28,6 +37,9 @@ async function addActivityAuthors(activities) {
     ...activity,
     image: activity.image_urls?.[0] ?? null,
     authorProfile: profilesById.get(activity.author_id) ?? null,
+    canEdit: activity.author_id === authData.user?.id,
+    canDelete:
+      activity.author_id === authData.user?.id || adminResult.data === true,
   }));
 }
 
@@ -144,6 +156,76 @@ export async function getActivityById(id) {
 
   const [activityWithAuthor] = await addActivityAuthors([data]);
   return activityWithAuthor;
+}
+
+export async function updateActivity({
+  id,
+  title,
+  category,
+  description,
+  location,
+  date,
+  time,
+}) {
+  const client = getSupabaseClient();
+  const { data: authData, error: authError } = await client.auth.getUser();
+
+  if (authError) throw authError;
+  if (!authData.user) {
+    throw new Error('Prisijunkite, kad galėtumėte redaguoti skelbimą.');
+  }
+
+  const startsAt = new Date(`${date}T${time}`);
+  if (Number.isNaN(startsAt.getTime())) {
+    throw new Error('Įveskite tinkamą veiklos datą ir laiką.');
+  }
+  if (title.trim().length < 3 || !category || !description.trim()) {
+    throw new Error('Užpildykite visus privalomus laukus.');
+  }
+
+  const { data, error } = await client
+    .from('activities')
+    .update({
+      title: title.trim(),
+      category,
+      description: description.trim(),
+      location: location.trim() || null,
+      starts_at: startsAt.toISOString(),
+    })
+    .eq('id', id)
+    .eq('author_id', authData.user.id)
+    .select(activityFields)
+    .maybeSingle();
+
+  if (error) throw error;
+  if (!data) {
+    throw new Error('Skelbimas nerastas arba neturite teisės jo redaguoti.');
+  }
+
+  const [activityWithAuthor] = await addActivityAuthors([data]);
+  return activityWithAuthor;
+}
+
+export async function deleteActivity(activityId) {
+  const client = getSupabaseClient();
+  const { data: authData, error: authError } = await client.auth.getUser();
+
+  if (authError) throw authError;
+  if (!authData.user) {
+    throw new Error('Prisijunkite, kad galėtumėte ištrinti skelbimą.');
+  }
+
+  const { data, error } = await client
+    .from('activities')
+    .delete()
+    .eq('id', activityId)
+    .select('id')
+    .maybeSingle();
+
+  if (error) throw error;
+  if (!data) {
+    throw new Error('Skelbimas nerastas arba neturite teisės jo ištrinti.');
+  }
 }
 
 export async function createActivity({

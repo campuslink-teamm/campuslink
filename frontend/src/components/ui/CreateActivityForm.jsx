@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import AuthenticatedHeader from '../AuthenticatedHeader';
 import Input from './Input';
 import Button from './Button';
@@ -10,6 +10,8 @@ import {
   ACTIVITY_IMAGE_LIMIT,
   ACTIVITY_IMAGE_SIZE_LIMIT,
   createActivity,
+  getActivityById,
+  updateActivity,
 } from '../../services/activityService';
 import './CreatActivityForm.css';
 import './ActivityImageUpload.css';
@@ -25,6 +27,8 @@ const initialFormData = {
 
 export default function CreateActivityForm() {
   const navigate = useNavigate();
+  const { activityId } = useParams();
+  const editing = Boolean(activityId);
   const [formData, setFormData] = useState(initialFormData);
   const [selectedImages, setSelectedImages] = useState([]);
   const [imageQueue, setImageQueue] = useState([]);
@@ -33,6 +37,55 @@ export default function CreateActivityForm() {
   const selectedImagesRef = useRef([]);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
+  const [loading, setLoading] = useState(editing);
+
+  useEffect(() => {
+    if (!editing) return undefined;
+
+    let active = true;
+    async function loadActivity() {
+      try {
+        const activity = await getActivityById(activityId);
+        if (!activity) {
+          throw new Error('Skelbimas nerastas.');
+        }
+        if (!activity.canEdit) {
+          throw new Error('Galite redaguoti tik savo skelbimus.');
+        }
+
+        const startsAt = new Date(activity.starts_at);
+        if (Number.isNaN(startsAt.getTime())) {
+          throw new Error('Skelbimo data netinkama redagavimui.');
+        }
+        startsAt.setMinutes(
+          startsAt.getMinutes() - startsAt.getTimezoneOffset()
+        );
+        const [date = '', time = ''] = startsAt.toISOString().slice(0, 16).split('T');
+
+        if (active) {
+          setFormData({
+            title: activity.title,
+            category: activity.category,
+            description: activity.description,
+            location: activity.location ?? '',
+            date,
+            time,
+          });
+        }
+      } catch (loadError) {
+        if (active) {
+          setError(loadError.message || 'Nepavyko įkelti skelbimo.');
+        }
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+
+    loadActivity();
+    return () => {
+      active = false;
+    };
+  }, [activityId, editing]);
 
   useEffect(() => () => {
     selectedImagesRef.current.forEach(({ previewUrl }) => {
@@ -138,11 +191,16 @@ export default function CreateActivityForm() {
     setSaving(true);
 
     try {
-      await createActivity({
-        ...formData,
-        images: selectedImages.map(({ file }) => file),
-      });
-      navigate('/feed', { replace: true });
+      if (editing) {
+        await updateActivity({ ...formData, id: activityId });
+        navigate(`/activities/${activityId}`, { replace: true });
+      } else {
+        await createActivity({
+          ...formData,
+          images: selectedImages.map(({ file }) => file),
+        });
+        navigate('/feed', { replace: true });
+      }
     } catch (submitError) {
       setError(
         submitError.message ||
@@ -158,11 +216,18 @@ export default function CreateActivityForm() {
       <AuthenticatedHeader />
       <main className="create-activity-wrapper">
         <header className="create-activity-header">
-          <h1>Sukurti veiklą</h1>
-          <p>Pakvieskite kitus studentus prisijungti prie veiklos.</p>
+          <h1>{editing ? 'Redaguoti skelbimą' : 'Sukurti veiklą'}</h1>
+          <p>
+            {editing
+              ? 'Atnaujinkite savo skelbimo informaciją.'
+              : 'Pakvieskite kitus studentus prisijungti prie veiklos.'}
+          </p>
         </header>
 
         <BaseCard>
+          {loading ? (
+            <p>Kraunamas skelbimas...</p>
+          ) : (
           <form onSubmit={handleSubmit}>
           <div className="form-row-two-cols">
             <Input
@@ -220,12 +285,13 @@ export default function CreateActivityForm() {
               accept="image/*,.heic,.heics,.heif,.heifs,.tif,.tiff"
               multiple
               onChange={handleImageChange}
-              disabled={saving || Boolean(imageToAdjust)}
+              disabled={saving || editing || Boolean(imageToAdjust)}
               aria-describedby="activity-image-help"
             />
             <p id="activity-image-help" className="activity-image-help">
-              Iki {ACTIVITY_IMAGE_LIMIT} įvairių formatų nuotraukų,
-              kiekviena iki 5 MB.
+              {editing
+                ? 'Redaguojant skelbimą nuotraukos kol kas nekeičiamos.'
+                : `Iki ${ACTIVITY_IMAGE_LIMIT} įvairių formatų nuotraukų, kiekviena iki 5 MB.`}
             </p>
 
             {selectedImages.length > 0 && (
@@ -298,16 +364,19 @@ export default function CreateActivityForm() {
             <button
               className="cancel-outline-btn"
               type="button"
-              onClick={() => navigate('/feed')}
+              onClick={() => navigate(editing ? `/activities/${activityId}` : '/feed')}
               disabled={saving}
             >
               Atšaukti
             </button>
             <Button type="submit" disabled={saving}>
-              {saving ? 'Skelbiama...' : 'Paskelbti veiklą'}
+              {saving
+                ? editing ? 'Išsaugoma...' : 'Skelbiama...'
+                : editing ? 'Išsaugoti pakeitimus' : 'Paskelbti veiklą'}
             </Button>
           </div>
           </form>
+          )}
         </BaseCard>
       </main>
       {imageToAdjust && (

@@ -111,7 +111,39 @@
 .activity-detail-header {
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
   margin-bottom: 12px;
+}
+
+.activity-detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.activity-detail-delete-btn {
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 1px solid #f0b7c0;
+  border-radius: 12px;
+  background: #fff1f3;
+  color: #a51d3d;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.activity-detail-delete-btn:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.activity-detail-action-error {
+  margin: 0 0 16px;
+  color: #a51d3d;
+  font-weight: 600;
 }
 
 .activity-detail-badge {

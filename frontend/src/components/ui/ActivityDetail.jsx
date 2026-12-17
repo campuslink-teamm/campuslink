@@ -1,12 +1,19 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import AuthenticatedHeader from "../AuthenticatedHeader";
 import BaseCard from "./BaseCard";
 import Button from "./Button";
 import StudentProfileButton from "../StudentProfileButton";
-import { getActivityById } from "../../services/activityService";
+import {
+  deleteActivity,
+  getActivityById,
+} from "../../services/activityService";
 import "./ActivityDetail.css";
 
 export default function ActivityDetail({ activityId, onBack }) {
+  const navigate = useNavigate();
+  const [deleting, setDeleting] = useState(false);
+  const [actionError, setActionError] = useState("");
   const [result, setResult] = useState({
     activityId: null,
     activity: null,
@@ -53,6 +60,22 @@ export default function ActivityDetail({ activityId, onBack }) {
     ? result
     : { activity: null, loading: true, error: null };
   const { activity, loading, error } = currentResult;
+
+  async function handleDelete() {
+    if (!window.confirm("Ar tikrai norite ištrinti šį skelbimą?")) return;
+
+    setDeleting(true);
+    setActionError("");
+    try {
+      await deleteActivity(activityId);
+      navigate("/listings", { replace: true });
+    } catch (deleteError) {
+      setActionError(
+        deleteError.message || "Nepavyko ištrinti skelbimo."
+      );
+      setDeleting(false);
+    }
+  }
 
   return (
     <div className="activity-detail-page">
@@ -113,7 +136,35 @@ export default function ActivityDetail({ activityId, onBack }) {
                   {activity.category}
                 </span>
               )}
+              {(activity.canEdit || activity.canDelete) && (
+                <div className="activity-detail-actions">
+                  {activity.canEdit && (
+                    <Button
+                      onClick={() =>
+                        navigate(`/activities/${activity.id}/edit`)
+                      }
+                    >
+                      Redaguoti
+                    </Button>
+                  )}
+                  {activity.canDelete && (
+                    <button
+                      className="activity-detail-delete-btn"
+                      type="button"
+                      onClick={handleDelete}
+                      disabled={deleting}
+                    >
+                      {deleting ? "Trinama..." : "Ištrinti skelbimą"}
+                    </button>
+                  )}
+                </div>
+              )}
             </div>
+            {actionError && (
+              <p className="activity-detail-action-error" role="alert">
+                {actionError}
+              </p>
+            )}
 
             <h1 className="activity-detail-title">{activity.title}</h1>
             <div className="activity-detail-author">

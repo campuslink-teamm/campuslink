@@ -31,17 +31,19 @@ async function getSignedInUser(client) {
 export async function getTrips() {
   const client = getSupabaseClient();
   const user = await getSignedInUser(client);
-  const { data, error } = await client
-    .from('trips')
-    .select(tripFields)
-    .gte('departure_at', new Date().toISOString())
-    .order('departure_at', { ascending: true });
+  const [tripResult, adminResult] = await Promise.all([
+    client
+      .from('trips')
+      .select(tripFields)
+      .gte('departure_at', new Date().toISOString())
+      .order('departure_at', { ascending: true }),
+    client.rpc('is_current_user_admin'),
+  ]);
 
-  if (error) {
-    throw error;
-  }
+  if (tripResult.error) throw tripResult.error;
+  if (adminResult.error) throw adminResult.error;
 
-  const tripsData = data ?? [];
+  const tripsData = tripResult.data ?? [];
   const studentIds = tripsData.flatMap((trip) => [
     trip.driver_id,
     ...(trip.passengers ?? []).map((passenger) => passenger.passenger_id),
@@ -53,8 +55,12 @@ export async function getTrips() {
 
   return {
     currentUserId: user.id,
+    isAdmin: adminResult.data === true,
     trips: tripsData.map((trip) => ({
       ...trip,
+      canEdit: trip.driver_id === user.id,
+      canDelete:
+        trip.driver_id === user.id || adminResult.data === true,
       driverProfile: profilesById.get(trip.driver_id) ?? null,
       passengers: (trip.passengers ?? []).map((passenger) => {
         const profile = profilesById.get(passenger.passenger_id);
@@ -79,6 +85,110 @@ export async function getTrips() {
       seatsLeft: Math.max(0, trip.passenger_seats - trip.seats_booked),
     })),
   };
+}
+
+export async function updateTrip(tripId, {
+  origin,
+  destination,
+  departureDate,
+  departureTime,
+  passengerSeats,
+  pricePerSeat,
+  notes,
+}) {
+  const client = getSupabaseClient();
+  const user = await getSignedInUser(client);
+  const { data: existingTrip, error: existingTripError } = await client
+    .from('trips')
+    .select('seats_booked')
+    .eq('id', tripId)
+    .eq('driver_id', user.id)
+    .maybeSingle();
+
+  if (existingTripError) throw existingTripError;
+  if (!existingTrip) {
+    throw new Error('Kelionė nerasta arba neturite teisės jos redaguoti.');
+  }
+
+  const departureAt = new Date(`${departureDate}T${departureTime}`);
+  const seats = Number(passengerSeats);
+  const price = Number(pricePerSeat);
+  if (Number.isNaN(departureAt.getTime()) || departureAt <= new Date()) {
+    throw new Error('Įveskite tinkamą būsimą išvykimo datą ir laiką.');
+  }
+  if (
+    !Number.isInteger(seats) ||
+    seats < 1 ||
+    seats < existingTrip.seats_booked
+  ) {
+    throw new Error(
+      `Laisvų vietų skaičius negali būti mažesnis už jau prisijungusių keleivių skaičių (${existingTrip.seats_booked}).`
+    );
+  }
+  if (!Number.isFinite(price) || price < 0) {
+    throw new Error('Įveskite tinkamą kainą vienam keleiviui.');
+  }
+  if (origin.trim().length < 2 || destination.trim().length < 2) {
+    throw new Error('Įrašykite išvykimo ir atvykimo miestus.');
+  }
+
+  const { data, error } = await client
+    .from('trips')
+    .update({
+      origin: origin.trim(),
+      destination: destination.trim(),
+      departure_at: departureAt.toISOString(),
+      passenger_seats: seats,
+      price_per_seat: price,
+      notes: notes.trim() || null,
+    })
+    .eq('id', tripId)
+    .eq('driver_id', user.id)
+    .select('id')
+    .maybeSingle();
+
+  if (error) throw error;
+  if (!data) {
+    throw new Error('Kelionė nerasta arba neturite teisės jos redaguoti.');
+  }
+}
+
+export async function deleteTrip(tripId) {
+  const client = getSupabaseClient();
+  const user = await getSignedInUser(client);
+  const { data: trip, error: tripError } = await client
+    .from('trips')
+    .select('driver_id')
+    .eq('id', tripId)
+    .maybeSingle();
+
+  if (tripError) throw tripError;
+  if (!trip) throw new Error('Kelionė nerasta.');
+
+  if (trip.driver_id === user.id) {
+    await callTripAction('cancel_trip', tripId);
+    return;
+  }
+
+  const { data: isAdmin, error: adminError } = await client.rpc(
+    'is_current_user_admin'
+  );
+  if (adminError) throw adminError;
+  if (isAdmin !== true) {
+    throw new Error('Neturite teisės ištrinti šios kelionės.');
+  }
+
+  const { data, error } = await client
+    .from('trips')
+    .delete()
+    .eq('id', tripId)
+    .select('id')
+    .maybeSingle();
+
+  if (error) throw error;
+  if (!data) {
+    throw new Error('Kelionė nerasta arba neturite teisės jos ištrinti.');
+  }
 }
 
 export async function createTrip({

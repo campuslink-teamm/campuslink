@@ -4,11 +4,12 @@ import AuthenticatedHeader from '../components/AuthenticatedHeader';
 import Button from '../components/ui/Button';
 import StudentProfileButton from '../components/StudentProfileButton';
 import {
-  cancelTrip,
   createTrip,
+  deleteTrip,
   getTrips,
   joinTrip,
   leaveTrip,
+  updateTrip,
 } from '../services/tripService';
 import './TripsPage.css';
 
@@ -62,6 +63,7 @@ export default function TripsPage() {
   const [trips, setTrips] = useState([]);
   const [currentUserId, setCurrentUserId] = useState('');
   const [form, setForm] = useState(initialForm);
+  const [editingTripId, setEditingTripId] = useState('');
   const [showForm, setShowForm] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -127,10 +129,17 @@ export default function TripsPage() {
     setSaving(true);
 
     try {
-      await createTrip(form);
+      if (editingTripId) {
+        await updateTrip(editingTripId, form);
+      } else {
+        await createTrip(form);
+      }
       setForm(initialForm);
+      setEditingTripId('');
       setShowForm(false);
-      setNotice('Kelionė paskelbta.');
+      setNotice(
+        editingTripId ? 'Kelionės skelbimas atnaujintas.' : 'Kelionė paskelbta.'
+      );
       await loadTrips();
     } catch (error) {
       setActionError(
@@ -161,7 +170,7 @@ export default function TripsPage() {
 
   async function handleCancelTrip(trip) {
     const confirmed = window.confirm(
-      'Atšaukti šią kelionę? Visi keleivių prisijungimai taip pat bus panaikinti.'
+      'Ištrinti šį kelionės skelbimą? Visi keleivių prisijungimai taip pat bus panaikinti.'
     );
 
     if (!confirmed) {
@@ -170,8 +179,45 @@ export default function TripsPage() {
 
     await runTripAction(
       trip.id,
-      cancelTrip,
-      'Kelionė atšaukta.'
+      deleteTrip,
+      'Kelionės skelbimas ištrintas.'
+    );
+  }
+
+  function handleEditTrip(trip) {
+    const departureAt = new Date(trip.departure_at);
+    departureAt.setMinutes(
+      departureAt.getMinutes() - departureAt.getTimezoneOffset()
+    );
+    const [departureDate = '', departureTime = ''] = departureAt
+      .toISOString()
+      .slice(0, 16)
+      .split('T');
+
+    setForm({
+      origin: trip.origin,
+      destination: trip.destination,
+      departureDate,
+      departureTime,
+      passengerSeats: String(trip.passenger_seats),
+      pricePerSeat: String(trip.price_per_seat),
+      notes: trip.notes ?? '',
+    });
+    setEditingTripId(trip.id);
+    setShowForm(true);
+    setActionError('');
+    setNotice('');
+  }
+
+  async function handleDeleteTrip(trip) {
+    if (!window.confirm('Ar tikrai norite ištrinti šį kelionės skelbimą?')) {
+      return;
+    }
+
+    await runTripAction(
+      trip.id,
+      deleteTrip,
+      'Kelionės skelbimas ištrintas.'
     );
   }
 
@@ -191,12 +237,20 @@ export default function TripsPage() {
           <Button
             disabled={saving}
             onClick={() => {
-              setShowForm((visible) => !visible);
+              setShowForm((visible) => {
+                if (!visible) {
+                  setEditingTripId('');
+                  setForm(initialForm);
+                }
+                return !visible;
+              });
               setActionError('');
               setNotice('');
             }}
           >
-            {showForm ? 'Uždaryti formą' : '+ Skelbti kelionę'}
+            {showForm
+              ? 'Uždaryti formą'
+              : editingTripId ? 'Redaguoti kelionę' : '+ Skelbti kelionę'}
           </Button>
         </section>
 
@@ -215,7 +269,7 @@ export default function TripsPage() {
         {showForm && (
           <section className="trip-form-card">
             <div className="trip-form-heading">
-              <h2>Kelionės skelbimas</h2>
+              <h2>{editingTripId ? 'Redaguoti kelionės skelbimą' : 'Kelionės skelbimas'}</h2>
               <p>Kaina nurodoma vienam keleiviui. Mokėjimai nevykdomi per CampusLink.</p>
             </div>
 
@@ -326,13 +380,21 @@ export default function TripsPage() {
                 <button
                   className="trip-secondary-button"
                   type="button"
-                  onClick={() => setShowForm(false)}
+                  onClick={() => {
+                    setShowForm(false);
+                    setEditingTripId('');
+                    setForm(initialForm);
+                  }}
                   disabled={saving}
                 >
                   Atšaukti
                 </button>
                 <Button type="submit" disabled={saving}>
-                  {saving ? 'Skelbiama...' : 'Paskelbti kelionę'}
+                  {saving
+                    ? editingTripId ? 'Išsaugoma...' : 'Skelbiama...'
+                    : editingTripId
+                      ? 'Išsaugoti pakeitimus'
+                      : 'Paskelbti kelionę'}
                 </Button>
               </div>
             </form>
@@ -435,14 +497,24 @@ export default function TripsPage() {
 
                     <div className="trip-card-actions">
                       {isDriver ? (
-                        <button
-                          className="trip-secondary-button"
-                          type="button"
-                          onClick={() => handleCancelTrip(trip)}
-                          disabled={isPending}
-                        >
-                          {isPending ? 'Atšaukiama...' : 'Atšaukti kelionę'}
-                        </button>
+                        <>
+                          <button
+                            className="trip-secondary-button"
+                            type="button"
+                            onClick={() => handleEditTrip(trip)}
+                            disabled={isPending || saving}
+                          >
+                            Redaguoti kelionę
+                          </button>
+                          <button
+                            className="trip-secondary-button"
+                            type="button"
+                            onClick={() => handleCancelTrip(trip)}
+                            disabled={isPending}
+                          >
+                            {isPending ? 'Trinama...' : 'Ištrinti kelionės skelbimą'}
+                          </button>
+                        </>
                       ) : isJoined ? (
                         <Button
                           onClick={() => runTripAction(
@@ -469,6 +541,16 @@ export default function TripsPage() {
                               ? 'Vietų nėra'
                               : 'Prisijungti'}
                         </Button>
+                      )}
+                      {trip.canDelete && !isDriver && (
+                        <button
+                              className="trip-secondary-button"
+                              type="button"
+                              onClick={() => handleDeleteTrip(trip)}
+                              disabled={isPending}
+                        >
+                              {isPending ? 'Trinama...' : 'Ištrinti skelbimą'}
+                        </button>
                       )}
                     </div>
                   </article>
