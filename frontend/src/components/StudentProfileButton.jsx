@@ -102,6 +102,11 @@ export default function StudentProfileButton({ student }) {
             </div>
 
             <h2 id="student-profile-name">{name}</h2>
+            {student?.is_admin && (
+              <span className="student-profile-admin-badge">
+                Administratorius
+              </span>
+            )}
 
             <dl className="student-profile-details">
               <div>

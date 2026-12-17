@@ -31,7 +31,7 @@ export async function getCurrentUserProfile() {
     await getSupabaseClient()
       .from('profiles')
       .select(
-        'first_name, last_name, phone_number, avatar_url, cover_image_url, school, study_year, study_or_profession'
+        'first_name, last_name, phone_number, avatar_url, cover_image_url, school, study_year, study_or_profession, is_admin'
       )
       .eq('id', user.id)
       .maybeSingle();
@@ -63,6 +63,7 @@ export async function getCurrentUserProfile() {
     school: profile?.school ?? '',
     studyYear: profile?.study_year ?? '',
     studyOrProfession: profile?.study_or_profession ?? '',
+    isAdmin: profile?.is_admin === true,
     activitiesCount: count ?? 0,
   };
 }

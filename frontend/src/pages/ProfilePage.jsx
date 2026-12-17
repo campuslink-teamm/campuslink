@@ -193,7 +193,12 @@ export default function ProfilePage() {
                 />
               </label>
 
-              <h1>Mano profilis</h1>
+              <div className="profile-title-row">
+                <h1>Mano profilis</h1>
+                {profile.isAdmin && (
+                  <span className="profile-admin-badge">Administratorius</span>
+                )}
+              </div>
               <p>Peržiūrėk ir atnaujink savo informaciją</p>
             </div>
 

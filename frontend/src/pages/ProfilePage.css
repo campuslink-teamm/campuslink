@@ -130,10 +130,32 @@
   outline-offset: 3px;
 }
 
+.profile-title-row {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
 .profile-welcome h1 {
   font-size: 36px;
-  margin: 0 0 10px;
+  margin: 0;
   color: #9d10a0;
+}
+
+.profile-admin-badge {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid #f3a5c3;
+  border-radius: 999px;
+  background: #ffe4ef;
+  color: #a51d5d;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1;
+  padding: 8px 13px;
 }
 
 .profile-welcome p {
