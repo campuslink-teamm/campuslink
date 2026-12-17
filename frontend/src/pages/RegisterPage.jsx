@@ -15,6 +15,7 @@ export default function RegisterPage() {
   const [school, setSchool] = useState('');
   const [studyYear, setStudyYear] = useState('');
   const [studyOrProfession, setStudyOrProfession] = useState('');
+  const [phoneNumber, setPhoneNumber] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -70,6 +71,7 @@ export default function RegisterPage() {
         school,
         studyYear: Number(studyYear),
         studyOrProfession,
+        phoneNumber,
       });
 
       if (data.user?.identities?.length === 0) {
@@ -165,6 +167,15 @@ export default function RegisterPage() {
                 value={studyOrProfession}
                 onChange={(event) => setStudyOrProfession(event.target.value)}
                 required
+              />
+
+              <Input
+                id="register-phone-number"
+                label="Telefono numeris (neprivaloma)"
+                type="tel"
+                placeholder="+370..."
+                value={phoneNumber}
+                onChange={(event) => setPhoneNumber(event.target.value)}
               />
 
               <Input

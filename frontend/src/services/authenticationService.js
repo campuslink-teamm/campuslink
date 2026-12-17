@@ -21,12 +21,16 @@ async function restoreMissingRegistrationProfile(user) {
       typeof metadata.study_or_profession === 'string'
         ? metadata.study_or_profession.trim()
         : '',
+    phone_number:
+      typeof metadata.phone_number === 'string'
+        ? metadata.phone_number.trim()
+        : '',
   };
 
   const { data: profile, error: profileError } = await client
     .from('profiles')
     .select(
-      'first_name, last_name, school, study_year, study_or_profession'
+      'first_name, last_name, school, study_year, study_or_profession, phone_number'
     )
     .eq('id', user.id)
     .maybeSingle();
@@ -39,7 +43,8 @@ async function restoreMissingRegistrationProfile(user) {
       profile.last_name?.trim() ||
       profile.school?.trim() ||
       profile.study_year !== null ||
-      profile.study_or_profession?.trim());
+      profile.study_or_profession?.trim() ||
+      profile.phone_number?.trim());
   if (hasSavedRegistrationData) return;
 
   const hasMetadata =
@@ -47,7 +52,8 @@ async function restoreMissingRegistrationProfile(user) {
     profileValues.last_name ||
     profileValues.school ||
     profileValues.study_year !== null ||
-    profileValues.study_or_profession;
+    profileValues.study_or_profession ||
+    profileValues.phone_number;
   if (!hasMetadata) return;
 
   const { error } = await client.from('profiles').upsert(
@@ -69,6 +75,7 @@ export async function registerUser(email, password, profile) {
         school: profile.school.trim(),
         study_year: profile.studyYear,
         study_or_profession: profile.studyOrProfession.trim(),
+        phone_number: profile.phoneNumber?.trim() ?? '',
       },
     },
   });
