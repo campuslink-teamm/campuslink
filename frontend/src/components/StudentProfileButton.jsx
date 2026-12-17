@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 
 import './StudentProfileButton.css';
 
@@ -13,6 +14,8 @@ function getStudentName(student) {
 
 export default function StudentProfileButton({ student }) {
   const [isOpen, setIsOpen] = useState(false);
+  const triggerRef = useRef(null);
+  const closeButtonRef = useRef(null);
   const name = getStudentName(student);
   const studyDetails = [
     student?.study_or_profession?.trim(),
@@ -26,6 +29,8 @@ export default function StudentProfileButton({ student }) {
       return undefined;
     }
 
+    const previouslyFocusedElement = document.activeElement;
+    const triggerElement = triggerRef.current;
     function handleKeyDown(event) {
       if (event.key === 'Escape') {
         setIsOpen(false);
@@ -33,15 +38,28 @@ export default function StudentProfileButton({ student }) {
     }
 
     document.addEventListener('keydown', handleKeyDown);
-    return () => document.removeEventListener('keydown', handleKeyDown);
+    closeButtonRef.current?.focus();
+
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      if (triggerElement?.isConnected) {
+        triggerElement.focus();
+      } else if (previouslyFocusedElement instanceof HTMLElement) {
+        previouslyFocusedElement.focus();
+      }
+    };
   }, [isOpen]);
 
   return (
     <>
       <button
+        ref={triggerRef}
         className="student-profile-trigger"
         type="button"
-        onClick={() => setIsOpen(true)}
+        onClick={(event) => {
+          event.stopPropagation();
+          setIsOpen(true);
+        }}
         aria-haspopup="dialog"
         aria-expanded={isOpen}
       >
@@ -55,11 +73,11 @@ export default function StudentProfileButton({ student }) {
         <span>{name}</span>
       </button>
 
-      {isOpen && (
+      {isOpen && createPortal(
         <div
           className="student-profile-overlay"
           role="presentation"
-          onMouseDown={(event) => {
+          onClick={(event) => {
             if (event.target === event.currentTarget) {
               setIsOpen(false);
             }
@@ -70,8 +88,10 @@ export default function StudentProfileButton({ student }) {
             role="dialog"
             aria-modal="true"
             aria-labelledby="student-profile-name"
+            onClick={(event) => event.stopPropagation()}
           >
             <button
+              ref={closeButtonRef}
               className="student-profile-close"
               type="button"
               onClick={() => setIsOpen(false)}
@@ -137,7 +157,8 @@ export default function StudentProfileButton({ student }) {
               </div>
             </dl>
           </section>
-        </div>
+        </div>,
+        document.body
       )}
     </>
   );
